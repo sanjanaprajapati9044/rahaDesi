@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand: #07583f;
+  --color-forest: #043d2c;
+  --color-gold: #c9a34a;
+  --color-gold-light: #e8cf8b;
+  --color-ivory: #fffdf7;
+  --color-cream: #f8f3e8;
+
+  --font-serif: 'Tiro Devanagari Hindi', Georgia, serif;
+  --font-sans: 'Mukta', system-ui, sans-serif;
+
+  --radius-arch: 999px 999px 1.5rem 1.5rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-ivory font-sans text-forest antialiased;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+    line-height: 1.25;
+  }
+
+  ::selection {
+    @apply bg-gold-light text-forest;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .gold-underline {
+    position: relative;
+  }
+
+  .gold-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1.5px;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s ease;
+  }
+
+  .gold-underline:hover::after,
+  .gold-underline:focus-visible::after,
+  .gold-underline-active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .arch {
+    border-radius: var(--radius-arch);
+  }
+
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-gold);
+  }
+
+  .ornament::before,
+  .ornament::after {
+    content: '';
+    height: 1px;
+    width: 2.5rem;
+    background: currentColor;
+  }
+
+  .diamond {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+
+  .jaali {
+    background-image:
+      radial-gradient(circle at center, rgb(201 163 74 / 0.18) 1.5px, transparent 1.6px),
+      radial-gradient(circle at center, rgb(201 163 74 / 0.1) 1px, transparent 1.1px);
+    background-size: 28px 28px, 14px 14px;
+    background-position: 0 0, 7px 7px;
+  }
+}

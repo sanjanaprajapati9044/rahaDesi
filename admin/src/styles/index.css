@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand: #07583f;
+  --color-forest: #043d2c;
+  --color-gold: #c9a34a;
+  --color-gold-light: #e8cf8b;
+  --color-ivory: #fffdf7;
+  --color-cream: #f8f3e8;
+
+  --font-serif: 'Tiro Devanagari Hindi', Georgia, serif;
+  --font-sans: 'Mukta', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-cream font-sans text-forest antialiased;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
