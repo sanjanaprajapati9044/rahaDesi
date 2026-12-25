@@ -3,7 +3,6 @@ import { Search } from 'lucide-react'
 import PageBanner from '../components/PageBanner.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import FeaturedBanner from '../components/FeaturedBanner.jsx'
-import TrustBenefits from '../components/TrustBenefits.jsx'
 import Button from '../components/Button.jsx'
 import { useShop } from '../context/ShopContext.jsx'
 
@@ -113,7 +112,6 @@ export default function Products() {
         </div>
       </section>
 
-      <TrustBenefits />
       <FeaturedBanner />
     </main>
   )

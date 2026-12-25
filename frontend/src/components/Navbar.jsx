@@ -1,11 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import { ArrowLeft, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import { navLinks } from '../data/site.js'
 import { useShop } from '../context/ShopContext.jsx'
 import { useScrolled } from '../hooks/useScrolled.js'
+
+const PROFILE_SECTION_TITLES = {
+  edit: 'Edit Profile',
+  language: 'Choose Language',
+  notifications: 'Notification Settings',
+  payment: 'Default Payment Method',
+  help: 'Help Center',
+  about: 'About RAHA DESI',
+}
 
 function IconButton({ label, onClick, children, badge, active = false }) {
   return (
@@ -13,8 +22,10 @@ function IconButton({ label, onClick, children, badge, active = false }) {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`relative flex size-10 items-center justify-center rounded-full transition-colors ${
-        active ? 'bg-forest text-gold-light' : 'text-forest hover:bg-cream hover:text-brand'
+      className={`relative flex size-10 items-center justify-center rounded-full border transition-colors ${
+        active
+          ? 'border-forest bg-forest text-gold-light'
+          : 'border-gold/25 bg-cream/70 text-forest hover:bg-cream hover:text-brand'
       }`}
     >
       {children}
@@ -38,21 +49,79 @@ export default function Navbar() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
-  const { cartCount, setSearchOpen } = useShop()
+  const { cartCount, setSearchOpen, getProduct, profileSection, setProfileSection } = useShop()
+
+  const isHome = pathname === '/'
+
+  useEffect(() => {
+    setMenuOpen(false)
+    if (pathname !== '/profile') {
+      setProfileSection(null)
+    }
+  }, [pathname, setProfileSection])
+
+  const getMobileTitle = () => {
+    if (pathname === '/categories') return 'Categories'
+    if (pathname === '/products') return 'Products'
+    if (pathname.startsWith('/products/')) {
+      const slug = decodeURIComponent(pathname.replace('/products/', ''))
+      return getProduct(slug)?.name || 'Product Details'
+    }
+    if (pathname === '/cart') return 'Shopping Cart'
+    if (pathname === '/orders') return 'My Orders'
+    if (pathname === '/about') return 'About Us'
+    if (pathname === '/contact') return 'Contact Us'
+    if (pathname === '/profile') {
+      return PROFILE_SECTION_TITLES[profileSection] || 'My Profile'
+    }
+    return 'RAHA DESI'
+  }
+
+  const handleMobileBack = () => {
+    if (pathname === '/profile' && profileSection) {
+      setProfileSection(null)
+      return
+    }
+    if (window.history.length > 1) {
+      navigate(-1)
+    } else {
+      navigate('/')
+    }
+  }
 
   return (
     <header
       className={`sticky top-0 z-40 border-b transition-all duration-300 ${
-        scrolled ? 'border-gold/30 bg-ivory/95 shadow-[0_8px_30px_-12px_rgb(4_61_44/0.25)] backdrop-blur' : 'border-transparent bg-ivory'
+        scrolled
+          ? 'border-gold/30 bg-ivory/95 shadow-[0_6px_24px_-12px_rgb(4_61_44/0.2)] backdrop-blur-md'
+          : 'border-gold/20 bg-ivory'
       }`}
     >
       <nav
-        className={`mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 transition-all duration-300 sm:px-6 ${
-          scrolled ? 'h-16' : 'h-20'
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 transition-all duration-300 sm:px-6 ${
+          scrolled ? 'h-14 lg:h-16' : 'h-14 sm:h-16 lg:h-20'
         }`}
         aria-label="Primary"
       >
-        <Logo />
+        {/* Mobile secondary-page back bar (Image 2 style: Back arrow + Title only) */}
+        {!isHome && (
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:hidden">
+            <button
+              type="button"
+              onClick={handleMobileBack}
+              aria-label="Go back"
+              className="-ml-1.5 flex size-9 shrink-0 items-center justify-center rounded-full text-forest transition-colors hover:bg-cream"
+            >
+              <ArrowLeft className="size-5" />
+            </button>
+            <span className="truncate font-serif text-lg font-semibold text-forest">{getMobileTitle()}</span>
+          </div>
+        )}
+
+        {/* Logo: visible always on desktop, and only on Home on mobile */}
+        <div className={isHome ? 'flex items-center' : 'hidden lg:flex lg:items-center'}>
+          <Logo />
+        </div>
 
         <ul className="hidden items-center gap-3 lg:flex">
           {navLinks.map((link) => (
@@ -74,46 +143,49 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-1">
+        {/* Right actions: visible on desktop always, and only on Home on mobile */}
+        <div className={isHome ? 'flex items-center gap-1.5' : 'hidden lg:flex lg:items-center lg:gap-1.5'}>
           <IconButton label="Search products" onClick={() => setSearchOpen(true)}>
             <Search className="size-5" />
           </IconButton>
-          <IconButton
-            label="My Profile"
-            active={pathname === '/profile'}
-            onClick={() => {
-              setMenuOpen(false)
-              navigate('/profile')
-            }}
-          >
-            <User className="size-5" />
-          </IconButton>
-          <IconButton
-            label={`Cart, ${cartCount} items`}
-            badge={cartCount}
-            active={pathname === '/cart'}
-            onClick={() => {
-              setMenuOpen(false)
-              navigate('/cart')
-            }}
-          >
-            <ShoppingBag className="size-5" />
-          </IconButton>
+          <span className="hidden lg:flex lg:items-center lg:gap-1">
+            <IconButton
+              label="My Profile"
+              active={pathname === '/profile'}
+              onClick={() => {
+                setMenuOpen(false)
+                navigate('/profile')
+              }}
+            >
+              <User className="size-5" />
+            </IconButton>
+            <IconButton
+              label={`Cart, ${cartCount} items`}
+              badge={cartCount}
+              active={pathname === '/cart'}
+              onClick={() => {
+                setMenuOpen(false)
+                navigate('/cart')
+              }}
+            >
+              <ShoppingBag className="size-5" />
+            </IconButton>
+          </span>
           <button
             type="button"
-            className="ml-1 flex size-10 items-center justify-center rounded-full text-forest hover:bg-cream lg:hidden"
+            className="flex size-10 items-center justify-center rounded-full border border-gold/25 bg-cream/70 text-forest transition-colors hover:bg-cream lg:hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
           >
-            {menuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </nav>
 
       <AnimatePresence>
-        {menuOpen && (
+        {isHome && menuOpen && (
           <motion.div
             id="mobile-menu"
             initial={{ height: 0, opacity: 0 }}
@@ -157,33 +229,6 @@ export default function Navbar() {
                   </NavLink>
                 </motion.li>
               ))}
-              <li>
-                <NavLink
-                  to="/cart"
-                  onClick={() => setMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center justify-between border-b border-cream py-3 font-serif text-lg ${
-                      isActive ? 'font-semibold text-brand' : 'text-forest'
-                    }`
-                  }
-                >
-                  Cart ({cartCount})
-                  <ShoppingBag className="size-4 text-gold" aria-hidden="true" />
-                </NavLink>
-              </li>
-              <li>
-                <NavLink
-                  to="/profile"
-                  onClick={() => setMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-2 py-3 font-medium ${
-                      isActive ? 'font-semibold text-brand' : 'text-brand'
-                    }`
-                  }
-                >
-                  <User className="size-5" /> My Profile
-                </NavLink>
-              </li>
             </ul>
           </motion.div>
         )}

@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react'
-import PageBanner from '../components/PageBanner.jsx'
 import Button from '../components/Button.jsx'
 import { formatPrice } from '../data/products.js'
 import { useShop } from '../context/ShopContext.jsx'
@@ -31,24 +30,23 @@ export default function Cart() {
     }
     const order = placeOrder()
     if (order) {
-      navigate('/profile?tab=orders')
+      navigate('/orders')
     }
   }
 
   return (
-    <main id="main">
-      <PageBanner
-        eyebrow="Your Shopping Bag"
-        title="Shopping Cart"
-        subtitle={
-          cartCount > 0
-            ? `${cartCount} ${cartCount === 1 ? 'item' : 'items'} ready for traditional goodness.`
-            : 'आपका कार्ट खाली है – आइए शुद्ध देसी मिठास जोड़ते हैं।'
-        }
-      />
-
-      <section className="bg-ivory py-10 sm:py-14 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+    <main id="main" className="bg-ivory">
+      <section className="py-6 sm:py-10 lg:py-14">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6">
+          <div className="hidden flex-col gap-1 lg:flex">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">Your Shopping Bag</p>
+            <h1 className="font-serif text-3xl text-forest sm:text-4xl">Shopping Cart</h1>
+            <p className="text-sm text-forest/70">
+              {cartCount > 0
+                ? `${cartCount} ${cartCount === 1 ? 'item' : 'items'} ready for traditional goodness.`
+                : 'आपका कार्ट खाली है – आइए शुद्ध देसी मिठास जोड़ते हैं।'}
+            </p>
+          </div>
           {cartItems.length === 0 ? (
             <div className="mx-auto flex max-w-lg flex-col items-center gap-5 rounded-[2rem] border border-gold/30 bg-cream/70 px-6 py-14 text-center">
               <span className="arch flex h-24 w-20 items-center justify-center border border-gold bg-ivory text-gold">

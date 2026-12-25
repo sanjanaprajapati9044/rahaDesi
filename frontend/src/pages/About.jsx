@@ -3,7 +3,6 @@ import { Flame, PackageCheck, Sprout } from 'lucide-react'
 import PageBanner from '../components/PageBanner.jsx'
 import BrandStory from '../components/BrandStory.jsx'
 import WhyChooseUs from '../components/WhyChooseUs.jsx'
-import TrustBenefits from '../components/TrustBenefits.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 
 const steps = [
@@ -70,7 +69,6 @@ export default function About() {
       </section>
 
       <WhyChooseUs />
-      <TrustBenefits />
     </main>
   )
 }

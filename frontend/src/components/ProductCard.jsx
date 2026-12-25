@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { formatPrice } from '../data/products.js'
 import { useShop } from '../context/ShopContext.jsx'
@@ -14,7 +15,7 @@ export default function ProductCard({ product, index = 0 }) {
       transition={{ delay: index * 0.12, duration: 0.6, ease: 'easeOut' }}
       className="group relative flex flex-col overflow-hidden rounded-3xl border border-gold/25 bg-ivory transition-all duration-500 hover:-translate-y-1.5 hover:border-gold hover:shadow-[0_30px_60px_-30px_rgb(4_61_44/0.45)]"
     >
-      <div className="relative aspect-square overflow-hidden bg-cream">
+      <Link to={`/products/${encodeURIComponent(product.id)}`} className="relative block aspect-square overflow-hidden bg-cream">
         <img
           src={product.image}
           alt={product.name}
@@ -26,11 +27,13 @@ export default function ProductCard({ product, index = 0 }) {
         <span className="absolute left-4 top-4 rounded-full bg-forest px-3 py-1 text-xs font-semibold text-gold-light">
           {product.weight}
         </span>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div className="flex flex-col gap-1">
-          <h3 className="text-2xl text-forest">{product.name}</h3>
+          <Link to={`/products/${encodeURIComponent(product.id)}`} className="hover:text-brand">
+            <h3 className="text-2xl text-forest">{product.name}</h3>
+          </Link>
           <p className="font-serif text-gold">{product.hindiName}</p>
         </div>
         <p className="line-clamp-2 text-sm text-forest/70">{product.description}</p>

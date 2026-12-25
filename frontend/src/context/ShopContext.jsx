@@ -24,6 +24,9 @@ export const DEFAULT_PROFILE = {
   preferredPayment: 'Cash on Delivery (COD)',
   preferredLanguage: 'Hindi + English',
   whatsappUpdates: true,
+  orderNotifications: true,
+  offerNotifications: true,
+  newLaunchNotifications: false,
 }
 
 function readStorage(key, fallback) {
@@ -46,7 +49,7 @@ export function ShopProvider({ children }) {
   }))
   const [orders, setOrders] = useState(() => readStorage(ORDERS_STORAGE_KEY, []))
   const [isSearchOpen, setSearchOpen] = useState(false)
-  const [quickViewId, setQuickViewId] = useState(null)
+  const [profileSection, setProfileSection] = useState(null)
   const [toast, setToast] = useState(null)
   const toastTimer = useRef()
 
@@ -129,10 +132,16 @@ export function ShopProvider({ children }) {
   const buyNow = useCallback(
     (productId, quantity = 1) => {
       addToCart(productId, quantity, { silent: true })
-      setQuickViewId(null)
       navigate('/cart')
     },
     [addToCart, navigate],
+  )
+
+  const openProduct = useCallback(
+    (productId) => {
+      navigate(`/products/${encodeURIComponent(productId)}`)
+    },
+    [navigate],
   )
 
   const updateQuantity = useCallback((productId, quantity) => {
@@ -210,9 +219,9 @@ export function ShopProvider({ children }) {
     placeOrder,
     isSearchOpen,
     setSearchOpen,
-    quickViewId,
-    openQuickView: setQuickViewId,
-    closeQuickView: () => setQuickViewId(null),
+    profileSection,
+    setProfileSection,
+    openQuickView: openProduct,
     toast,
     notify,
   }

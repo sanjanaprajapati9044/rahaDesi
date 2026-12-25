@@ -14,7 +14,7 @@ export default function AnnouncementBar() {
 
   return (
     <div
-      className="bg-forest text-gold-light"
+      className="hidden border-b border-gold/20 bg-cream text-forest lg:block"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       role="region"

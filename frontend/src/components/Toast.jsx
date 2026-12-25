@@ -6,7 +6,7 @@ export default function Toast() {
   const { toast } = useShop()
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 lg:bottom-6" role="status" aria-live="polite">
       <AnimatePresence>
         {toast && (
           <motion.p
