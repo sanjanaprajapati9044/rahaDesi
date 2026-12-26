@@ -1,28 +1,26 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getProducts as fetchProducts } from '../services/api.js'
+import {
+  USER_TOKEN_KEY,
+  getCurrentUser,
+  getProducts as fetchProducts,
+  googleLoginCustomer,
+  loginCustomer,
+  registerCustomer,
+  updateUserProfile,
+} from '../services/api.js'
 import { products as fallbackProducts } from '../data/products.js'
+import { normalizeLanguage, translations } from '../data/translations.js'
 
 const ShopContext = createContext(null)
 
 const CART_STORAGE_KEY = 'raha_desi_cart'
-const PROFILE_STORAGE_KEY = 'raha_desi_profile'
+const GUEST_PREFS_KEY = 'raha_desi_guest_prefs'
 const ORDERS_STORAGE_KEY = 'raha_desi_orders'
 
-export const DEFAULT_PROFILE = {
-  fullName: 'Aarav Sharma',
-  email: 'aarav.sharma@example.com',
-  phone: '+91 98765 43210',
-  altPhone: '',
-  dob: '',
-  address: '42, Heritage Lane, Gomti Nagar',
-  landmark: 'Near Central Park',
-  city: 'Lucknow',
-  state: 'Uttar Pradesh',
-  pincode: '226010',
-  deliveryNotes: 'Deliver between 10 AM and 6 PM',
+const DEFAULT_PREFS = {
   preferredPayment: 'Cash on Delivery (COD)',
-  preferredLanguage: 'Hindi + English',
+  preferredLanguage: 'Hinglish',
   whatsappUpdates: true,
   orderNotifications: true,
   offerNotifications: true,
@@ -43,9 +41,11 @@ export function ShopProvider({ children }) {
   const [products, setProducts] = useState(fallbackProducts)
   const [productsLoading, setProductsLoading] = useState(true)
   const [cart, setCart] = useState(() => readStorage(CART_STORAGE_KEY, []))
-  const [profile, setProfile] = useState(() => ({
-    ...DEFAULT_PROFILE,
-    ...readStorage(PROFILE_STORAGE_KEY, {}),
+  const [user, setUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(() => Boolean(localStorage.getItem(USER_TOKEN_KEY)))
+  const [guestPrefs, setGuestPrefs] = useState(() => ({
+    ...DEFAULT_PREFS,
+    ...readStorage(GUEST_PREFS_KEY, {}),
   }))
   const [orders, setOrders] = useState(() => readStorage(ORDERS_STORAGE_KEY, []))
   const [isSearchOpen, setSearchOpen] = useState(false)
@@ -77,6 +77,21 @@ export function ShopProvider({ children }) {
   }, [refreshProducts])
 
   useEffect(() => {
+    const token = localStorage.getItem(USER_TOKEN_KEY)
+    if (!token) {
+      setAuthLoading(false)
+      return
+    }
+    getCurrentUser()
+      .then((res) => setUser(res.user))
+      .catch(() => {
+        localStorage.removeItem(USER_TOKEN_KEY)
+        setUser(null)
+      })
+      .finally(() => setAuthLoading(false))
+  }, [])
+
+  useEffect(() => {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart))
     } catch {
@@ -86,11 +101,11 @@ export function ShopProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile))
+      localStorage.setItem(GUEST_PREFS_KEY, JSON.stringify(guestPrefs))
     } catch {
       // Ignore storage quota errors
     }
-  }, [profile])
+  }, [guestPrefs])
 
   useEffect(() => {
     try {
@@ -111,6 +126,62 @@ export function ShopProvider({ children }) {
     toastTimer.current = setTimeout(() => setToast(null), 2800)
   }, [])
 
+  const applyAuthSession = useCallback(
+    (data, welcomeMessage) => {
+      localStorage.setItem(USER_TOKEN_KEY, data.token)
+      setUser(data.user)
+      setProfileSection(null)
+      if (welcomeMessage) notify(welcomeMessage)
+      return data
+    },
+    [notify],
+  )
+
+  const login = useCallback(
+    async (identifier, password) => {
+      const data = await loginCustomer({ identifier, password })
+      return applyAuthSession(data, `Welcome back, ${data.user.fullName}!`)
+    },
+    [applyAuthSession],
+  )
+
+  const register = useCallback(
+    async (payload) => {
+      const data = await registerCustomer(payload)
+      return applyAuthSession(data, `Welcome to RAHA DESI, ${data.user.fullName}!`)
+    },
+    [applyAuthSession],
+  )
+
+  const loginWithGoogle = useCallback(
+    async (payload) => {
+      const data = await googleLoginCustomer(payload)
+      return applyAuthSession(data, `Signed in as ${data.user.fullName}`)
+    },
+    [applyAuthSession],
+  )
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(USER_TOKEN_KEY)
+    setUser(null)
+    setProfileSection(null)
+    notify('Signed out successfully')
+  }, [notify])
+
+  const updateProfile = useCallback(
+    async (nextValues, { silent = false } = {}) => {
+      if (!user) {
+        setGuestPrefs((prev) => ({ ...prev, ...nextValues }))
+        return null
+      }
+      const res = await updateUserProfile(nextValues)
+      setUser(res.user)
+      if (!silent) notify('Profile details updated successfully')
+      return res.user
+    },
+    [notify, user],
+  )
+
   const addToCart = useCallback(
     (productId, quantity = 1, { silent = false } = {}) => {
       const product = getProduct(productId)
@@ -124,9 +195,9 @@ export function ShopProvider({ children }) {
         }
         return [...items, { id: product.id, quantity }]
       })
-      if (!silent) notify(`${product.name} added to cart`)
+      if (!silent) notify(translations[normalizeLanguage((user || guestPrefs).preferredLanguage)].product.addedToast(product.name))
     },
-    [getProduct, notify],
+    [getProduct, guestPrefs, notify, user],
   )
 
   const buyNow = useCallback(
@@ -156,14 +227,6 @@ export function ShopProvider({ children }) {
     setCart([])
   }, [])
 
-  const updateProfile = useCallback(
-    (nextValues) => {
-      setProfile((prev) => ({ ...prev, ...nextValues }))
-      notify('Profile details updated successfully')
-    },
-    [notify],
-  )
-
   const cartItems = useMemo(
     () => cart.map((item) => ({ ...getProduct(item.id), quantity: item.quantity })).filter((item) => item.name),
     [cart, getProduct],
@@ -173,8 +236,19 @@ export function ShopProvider({ children }) {
   const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 49
   const totalAmount = subtotal + deliveryFee
 
+  const profile = user || {
+    ...DEFAULT_PREFS,
+    ...guestPrefs,
+  }
+  const language = normalizeLanguage(profile.preferredLanguage)
+  const t = translations[language]
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'Hindi' ? 'hi' : 'en'
+  }, [language])
+
   const placeOrder = useCallback(() => {
-    if (!cartItems.length) return null
+    if (!cartItems.length || !user) return null
     const order = {
       id: `RD-${Date.now().toString().slice(-6)}`,
       createdAt: new Date().toISOString(),
@@ -197,7 +271,7 @@ export function ShopProvider({ children }) {
     setCart([])
     notify(`Order ${order.id} placed! धन्यवाद`)
     return order
-  }, [cartItems, deliveryFee, notify, profile, subtotal, totalAmount])
+  }, [cartItems, deliveryFee, notify, profile, subtotal, totalAmount, user])
 
   const value = {
     products,
@@ -213,7 +287,16 @@ export function ShopProvider({ children }) {
     buyNow,
     updateQuantity,
     clearCart,
+    user,
+    isAuthenticated: Boolean(user),
+    authLoading,
+    login,
+    register,
+    loginWithGoogle,
+    logout,
     profile,
+    language,
+    t,
     updateProfile,
     orders,
     placeOrder,

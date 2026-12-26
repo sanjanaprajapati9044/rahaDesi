@@ -18,6 +18,15 @@ const productSchema = new mongoose.Schema(
     stockCount: { type: Number, min: 0, default: 50 },
     inStock: { type: Boolean, default: true },
     featured: { type: Boolean, default: false },
+    averageRating: { type: Number, min: 0, max: 5, default: 0 },
+    reviewCount: { type: Number, min: 0, default: 0 },
+    ratingDistribution: {
+      1: { type: Number, min: 0, default: 0 },
+      2: { type: Number, min: 0, default: 0 },
+      3: { type: Number, min: 0, default: 0 },
+      4: { type: Number, min: 0, default: 0 },
+      5: { type: Number, min: 0, default: 0 },
+    },
   },
   { timestamps: true },
 )

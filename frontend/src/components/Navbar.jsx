@@ -3,18 +3,9 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import Logo from './Logo.jsx'
-import { navLinks } from '../data/site.js'
 import { useShop } from '../context/ShopContext.jsx'
 import { useScrolled } from '../hooks/useScrolled.js'
-
-const PROFILE_SECTION_TITLES = {
-  edit: 'Edit Profile',
-  language: 'Choose Language',
-  notifications: 'Notification Settings',
-  payment: 'Default Payment Method',
-  help: 'Help Center',
-  about: 'About RAHA DESI',
-}
+import { getLocalizedProduct } from '../data/translations.js'
 
 function IconButton({ label, onClick, children, badge, active = false }) {
   return (
@@ -49,7 +40,23 @@ export default function Navbar() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
-  const { cartCount, setSearchOpen, getProduct, profileSection, setProfileSection } = useShop()
+  const { cartCount, setSearchOpen, getProduct, profileSection, setProfileSection, t, language } = useShop()
+
+  const navLinks = [
+    { label: t.nav.home, to: '/' },
+    { label: t.nav.product, to: '/products' },
+    { label: t.nav.about, to: '/about' },
+    { label: t.nav.contact, to: '/contact' },
+  ]
+
+  const profileTitles = {
+    edit: t.nav.editProfile,
+    address: t.nav.deliveryAddress,
+    language: t.nav.chooseLanguage,
+    notifications: t.nav.notificationSettings,
+    payment: t.nav.defaultPayment,
+    help: t.nav.helpCenter,
+  }
 
   const isHome = pathname === '/'
 
@@ -61,18 +68,20 @@ export default function Navbar() {
   }, [pathname, setProfileSection])
 
   const getMobileTitle = () => {
-    if (pathname === '/categories') return 'Categories'
-    if (pathname === '/products') return 'Products'
+    if (pathname === '/products') return t.nav.product
     if (pathname.startsWith('/products/')) {
       const slug = decodeURIComponent(pathname.replace('/products/', ''))
-      return getProduct(slug)?.name || 'Product Details'
+      const prod = getProduct(slug)
+      return prod ? getLocalizedProduct(prod, language).displayName : t.nav.productDetails
     }
-    if (pathname === '/cart') return 'Shopping Cart'
-    if (pathname === '/orders') return 'My Orders'
-    if (pathname === '/about') return 'About Us'
-    if (pathname === '/contact') return 'Contact Us'
+    if (pathname === '/cart') return t.cart.title
+    if (pathname === '/orders') return t.nav.orders
+    if (pathname === '/about') return t.nav.about
+    if (pathname === '/contact') return t.nav.contact
+    if (pathname === '/login') return t.nav.login
+    if (pathname === '/signup') return t.nav.signup
     if (pathname === '/profile') {
-      return PROFILE_SECTION_TITLES[profileSection] || 'My Profile'
+      return profileTitles[profileSection] || t.nav.myProfile
     }
     return 'RAHA DESI'
   }
@@ -103,13 +112,12 @@ export default function Navbar() {
         }`}
         aria-label="Primary"
       >
-        {/* Mobile secondary-page back bar (Image 2 style: Back arrow + Title only) */}
         {!isHome && (
           <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:hidden">
             <button
               type="button"
               onClick={handleMobileBack}
-              aria-label="Go back"
+              aria-label={t.product.back}
               className="-ml-1.5 flex size-9 shrink-0 items-center justify-center rounded-full text-forest transition-colors hover:bg-cream"
             >
               <ArrowLeft className="size-5" />
@@ -118,7 +126,6 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* Logo: visible always on desktop, and only on Home on mobile */}
         <div className={isHome ? 'flex items-center' : 'hidden lg:flex lg:items-center'}>
           <Logo />
         </div>
@@ -143,14 +150,13 @@ export default function Navbar() {
           ))}
         </ul>
 
-        {/* Right actions: visible on desktop always, and only on Home on mobile */}
         <div className={isHome ? 'flex items-center gap-1.5' : 'hidden lg:flex lg:items-center lg:gap-1.5'}>
           <IconButton label="Search products" onClick={() => setSearchOpen(true)}>
             <Search className="size-5" />
           </IconButton>
           <span className="hidden lg:flex lg:items-center lg:gap-1">
             <IconButton
-              label="My Profile"
+              label={t.nav.myProfile}
               active={pathname === '/profile'}
               onClick={() => {
                 setMenuOpen(false)
@@ -160,7 +166,7 @@ export default function Navbar() {
               <User className="size-5" />
             </IconButton>
             <IconButton
-              label={`Cart, ${cartCount} items`}
+              label={`${t.nav.cart}, ${cartCount}`}
               badge={cartCount}
               active={pathname === '/cart'}
               onClick={() => {
@@ -219,7 +225,7 @@ export default function Navbar() {
                         <span>{link.label}</span>
                         {isActive ? (
                           <span className="rounded-full bg-gold px-2.5 py-0.5 font-sans text-[11px] font-bold text-forest">
-                            Active
+                            {t.nav.activeBadge}
                           </span>
                         ) : (
                           <span className="diamond text-gold" aria-hidden="true" />

@@ -4,13 +4,13 @@ import { Home, LayoutGrid, ShoppingBag, User } from 'lucide-react'
 import { useShop } from '../context/ShopContext.jsx'
 
 export default function MobileBottomNav() {
-  const { cartCount } = useShop()
+  const { cartCount, t } = useShop()
 
   const items = [
-    { to: '/', label: 'Home', icon: Home, end: true },
-    { to: '/categories', label: 'Categories', icon: LayoutGrid },
-    { to: '/profile', label: 'Profile', icon: User },
-    { to: '/cart', label: 'Cart', icon: ShoppingBag, badge: cartCount },
+    { to: '/', label: t.nav.home, icon: Home, end: true },
+    { to: '/products', label: t.nav.product, icon: LayoutGrid },
+    { to: '/profile', label: t.nav.profile, icon: User },
+    { to: '/cart', label: t.nav.cart, icon: ShoppingBag, badge: cartCount },
   ]
 
   return (

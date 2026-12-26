@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
+import { useShop } from '../context/ShopContext.jsx'
 
 export default function Logo({ light = false }) {
+  const { language } = useShop()
+
   return (
     <Link to="/" className="flex items-center gap-2.5 sm:gap-3" aria-label="RAHA DESI – home">
       <span
@@ -12,10 +15,18 @@ export default function Logo({ light = false }) {
         RD
       </span>
       <span className="flex flex-col leading-tight">
-        <span className={`font-serif text-base tracking-[0.14em] sm:text-xl sm:tracking-[0.16em] ${light ? 'text-ivory' : 'text-forest'}`}>
-          RAHA DESI
+        <span
+          className={`font-serif text-base tracking-[0.14em] sm:text-xl sm:tracking-[0.16em] ${
+            light ? 'text-ivory' : 'text-forest'
+          }`}
+        >
+          {language === 'Hindi' ? 'राहा देशी' : 'RAHA DESI'}
         </span>
-        <span className="font-serif text-xs text-gold sm:text-sm">राहा देशी</span>
+        {language !== 'English' && (
+          <span className="font-serif text-xs text-gold sm:text-sm">
+            {language === 'Hindi' ? 'RAHA DESI' : 'राहा देशी'}
+          </span>
+        )}
       </span>
     </Link>
   )

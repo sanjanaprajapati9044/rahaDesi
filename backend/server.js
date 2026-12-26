@@ -8,6 +8,9 @@ import { connectDB } from './config/db.js'
 import productRoutes from './routes/productRoutes.js'
 import newsletterRoutes from './routes/newsletterRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
+import authRoutes from './routes/authRoutes.js'
+import heroSlideRoutes from './routes/heroSlideRoutes.js'
+import reviewRoutes from './routes/reviewRoutes.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
 import { UPLOADS_DIR } from './middleware/upload.js'
 
@@ -29,7 +32,10 @@ app.get('/api/health', (_req, res) => {
 })
 app.use('/api/products', productRoutes)
 app.use('/api/newsletter', newsletterRoutes)
+app.use('/api/auth', authRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/hero-slides', heroSlideRoutes)
+app.use('/api/reviews', reviewRoutes)
 
 app.use(notFound)
 app.use(errorHandler)

@@ -7,6 +7,7 @@
   --color-gold-light: #e8cf8b;
   --color-ivory: #fffdf7;
   --color-cream: #f8f3e8;
+  --color-ink: #202820;
 
   --font-serif: 'Tiro Devanagari Hindi', Georgia, serif;
   --font-sans: 'Mukta', system-ui, sans-serif;
@@ -14,7 +15,7 @@
 
 @layer base {
   body {
-    @apply bg-cream font-sans text-forest antialiased;
+    @apply bg-ivory font-sans text-ink antialiased;
     line-height: 1.55;
   }
 

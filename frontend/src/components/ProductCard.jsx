@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { Star } from 'lucide-react'
 import { formatPrice } from '../data/products.js'
+import { getLocalizedProduct } from '../data/translations.js'
 import { useShop } from '../context/ShopContext.jsx'
 import Button from './Button.jsx'
 
 export default function ProductCard({ product, index = 0 }) {
-  const { addToCart, buyNow, openQuickView } = useShop()
+  const { addToCart, buyNow, openQuickView, language, t } = useShop()
+  const localized = getLocalizedProduct(product, language)
 
   return (
     <motion.article
@@ -18,7 +21,7 @@ export default function ProductCard({ product, index = 0 }) {
       <Link to={`/products/${encodeURIComponent(product.id)}`} className="relative block aspect-square overflow-hidden bg-cream">
         <img
           src={product.image}
-          alt={product.name}
+          alt={localized.displayName}
           width={600}
           height={600}
           loading="lazy"
@@ -27,16 +30,21 @@ export default function ProductCard({ product, index = 0 }) {
         <span className="absolute left-4 top-4 rounded-full bg-forest px-3 py-1 text-xs font-semibold text-gold-light">
           {product.weight}
         </span>
+        {Number(product.reviewCount) > 0 && (
+          <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full border border-gold/40 bg-ivory/95 px-2.5 py-1 text-xs font-semibold text-forest shadow-xs">
+            <Star className="size-3 fill-gold text-gold" />
+            {Number(product.averageRating || 0).toFixed(1)}
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div className="flex flex-col gap-1">
           <Link to={`/products/${encodeURIComponent(product.id)}`} className="hover:text-brand">
-            <h3 className="text-2xl text-forest">{product.name}</h3>
+            <h3 className="text-2xl text-forest">{localized.displayName}</h3>
           </Link>
-          <p className="font-serif text-gold">{product.hindiName}</p>
+          {localized.secondaryName && <p className="font-serif text-gold">{localized.secondaryName}</p>}
         </div>
-        <p className="line-clamp-2 text-sm text-forest/70">{product.description}</p>
         <div className="flex items-center justify-between">
           <p className="font-serif text-3xl text-brand">{formatPrice(product.price)}</p>
           <button
@@ -44,15 +52,15 @@ export default function ProductCard({ product, index = 0 }) {
             onClick={() => openQuickView(product.id)}
             className="gold-underline text-sm font-semibold text-brand"
           >
-            View Details
+            {t.product.viewDetails}
           </button>
         </div>
         <div className="mt-auto grid grid-cols-2 gap-3">
           <Button variant="outline-dark" className="px-3" onClick={() => addToCart(product.id)}>
-            Add to Cart
+            {t.product.addToCart}
           </Button>
           <Button variant="gold" className="px-3" onClick={() => buyNow(product.id)}>
-            Buy Now
+            {t.product.buyNow}
           </Button>
         </div>
       </div>

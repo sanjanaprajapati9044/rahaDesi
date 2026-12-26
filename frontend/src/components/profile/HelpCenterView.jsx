@@ -2,23 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ChevronDown, MessageCircle, Phone } from 'lucide-react'
 import { contact } from '../../data/site.js'
-
-const HELP_FAQS = [
-  {
-    q: 'How long does delivery take?',
-    a: 'Orders across India are dispatched within 24–48 hours and delivered in 3–6 working days.',
-  },
-  {
-    q: 'Are RAHA DESI products 100% chemical-free?',
-    a: 'Yes! Our Raab, Desi Gud, and Dry Fruits Gud are slow-cooked without any artificial preservatives or chemical clarifiers.',
-  },
-  {
-    q: 'How can I change or cancel my order?',
-    a: 'Reach out to us on WhatsApp or call our support number within 12 hours of placing the order.',
-  },
-]
+import { useShop } from '../../context/ShopContext.jsx'
 
 export default function HelpCenterView({ onBack }) {
+  const { t } = useShop()
   const [openFaq, setOpenFaq] = useState(0)
 
   return (
@@ -33,13 +20,13 @@ export default function HelpCenterView({ onBack }) {
           <ArrowLeft className="size-4" />
         </button>
         <div>
-          <h2 className="font-serif text-2xl text-forest">Help Center</h2>
-          <p className="text-xs text-forest/65 sm:text-sm">FAQs, WhatsApp support, phone &amp; order help</p>
+          <h2 className="font-serif text-2xl text-forest">{t.settings.helpTitle}</h2>
+          <p className="text-xs text-forest/65 sm:text-sm">{t.settings.helpSub}</p>
         </div>
       </div>
 
       <div className="flex flex-col gap-3 lg:mt-5">
-        {HELP_FAQS.map((faq, idx) => (
+        {t.settings.faqs.map((faq, idx) => (
           <div key={faq.q} className="rounded-2xl border border-gold/25 bg-ivory px-4 py-3">
             <button
               type="button"
@@ -63,7 +50,7 @@ export default function HelpCenterView({ onBack }) {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-xs font-bold text-forest hover:bg-gold-light"
         >
-          <MessageCircle className="size-4" /> WhatsApp Support
+          <MessageCircle className="size-4" /> {t.settings.whatsappSupport}
         </a>
         <a
           href={contact.phoneHref}
@@ -75,7 +62,7 @@ export default function HelpCenterView({ onBack }) {
           to="/contact"
           className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-ivory hover:bg-forest"
         >
-          Contact Us Form
+          {t.settings.contactUsForm}
         </Link>
       </div>
     </div>

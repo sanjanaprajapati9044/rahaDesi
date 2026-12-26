@@ -1,12 +1,9 @@
 import { ArrowLeft, Check } from 'lucide-react'
-
-const PAYMENT_MODES = [
-  { id: 'Cash on Delivery (COD)', sub: 'Pay in cash or UPI when your order arrives' },
-  { id: 'UPI (GPay / PhonePe)', sub: 'Fast and zero-fee instant UPI checkout' },
-  { id: 'Debit / Credit Card', sub: 'Visa, Mastercard, RuPay supported' },
-]
+import { useShop } from '../../context/ShopContext.jsx'
 
 export default function PaymentSettingsView({ value, onSelect, onBack }) {
+  const { t } = useShop()
+
   return (
     <div className="rounded-[2rem] border border-gold/30 bg-cream/70 p-5 shadow-xs sm:p-8">
       <div className="hidden items-center gap-3 border-b border-gold/25 pb-4 lg:flex">
@@ -19,19 +16,19 @@ export default function PaymentSettingsView({ value, onSelect, onBack }) {
           <ArrowLeft className="size-4" />
         </button>
         <div>
-          <h2 className="font-serif text-2xl text-forest">Default Payment Method</h2>
-          <p className="text-xs text-forest/65 sm:text-sm">Used automatically during quick checkout</p>
+          <h2 className="font-serif text-2xl text-forest">{t.settings.paymentTitle}</h2>
+          <p className="text-xs text-forest/65 sm:text-sm">{t.settings.paymentSub}</p>
         </div>
       </div>
 
       <div className="flex flex-col gap-3 lg:mt-5">
-        {PAYMENT_MODES.map((mode) => {
+        {t.settings.paymentModes.map((mode) => {
           const selected = value === mode.id
           return (
             <button
               key={mode.id}
               type="button"
-              onClick={() => onSelect(mode.id, `Default payment: ${mode.id}`)}
+              onClick={() => onSelect(mode.id, mode.label)}
               className={`flex items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition ${
                 selected
                   ? 'border-forest bg-forest text-ivory shadow-xs'
@@ -39,7 +36,7 @@ export default function PaymentSettingsView({ value, onSelect, onBack }) {
               }`}
             >
               <div>
-                <p className="text-sm font-semibold">{mode.id}</p>
+                <p className="text-sm font-semibold">{mode.label}</p>
                 <p className={`text-xs ${selected ? 'text-gold-light' : 'text-forest/60'}`}>{mode.sub}</p>
               </div>
               {selected && (

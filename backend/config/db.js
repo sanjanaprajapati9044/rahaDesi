@@ -1,6 +1,8 @@
 import mongoose from 'mongoose'
 import Product from '../models/Product.js'
+import HeroSlide from '../models/HeroSlide.js'
 import { productData } from '../utils/productData.js'
+import { heroSlideSeedData } from '../utils/heroSlideData.js'
 
 export async function connectDB() {
   const uri = process.env.MONGODB_URI
@@ -15,6 +17,11 @@ export async function connectDB() {
     if (count === 0) {
       await Product.insertMany(productData)
       console.log(`Seeded ${productData.length} initial products`)
+    }
+    const slideCount = await HeroSlide.countDocuments()
+    if (slideCount === 0) {
+      await HeroSlide.insertMany(heroSlideSeedData)
+      console.log(`Seeded ${heroSlideSeedData.length} initial hero slides`)
     }
     return true
   } catch (error) {

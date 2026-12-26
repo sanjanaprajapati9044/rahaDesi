@@ -2,11 +2,12 @@ import { useCallback, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Search, X } from 'lucide-react'
 import { formatPrice } from '../data/products.js'
+import { getLocalizedProduct } from '../data/translations.js'
 import { useShop } from '../context/ShopContext.jsx'
 import { useDialog } from '../hooks/useDialog.js'
 
 export default function SearchOverlay() {
-  const { isSearchOpen, setSearchOpen, openQuickView, products } = useShop()
+  const { isSearchOpen, setSearchOpen, openQuickView, products, language, t } = useShop()
   const [query, setQuery] = useState('')
   const close = useCallback(() => {
     setSearchOpen(false)
@@ -50,7 +51,7 @@ export default function SearchOverlay() {
                 id="product-search"
                 data-autofocus
                 type="search"
-                placeholder="Search Raab, Gud, Dry Fruits…"
+                placeholder={t.search.placeholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="h-16 flex-1 bg-transparent text-forest placeholder:text-forest/40 focus:outline-none"
@@ -60,26 +61,29 @@ export default function SearchOverlay() {
               </button>
             </div>
             <ul className="flex max-h-[60vh] flex-col overflow-y-auto p-2" aria-live="polite">
-              {results.length === 0 && <li className="p-6 text-center text-forest/60">No products found.</li>}
-              {results.map((product) => (
-                <li key={product.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      close()
-                      openQuickView(product.id)
-                    }}
-                    className="flex w-full items-center gap-4 rounded-2xl p-3 text-left hover:bg-cream"
-                  >
-                    <img src={product.image} alt="" width={56} height={56} className="size-14 rounded-xl object-cover" />
-                    <span className="flex flex-1 flex-col">
-                      <span className="font-semibold text-forest">{product.name}</span>
-                      <span className="text-sm text-forest/60">{product.weight}</span>
-                    </span>
-                    <span className="font-serif text-lg text-brand">{formatPrice(product.price)}</span>
-                  </button>
-                </li>
-              ))}
+              {results.length === 0 && <li className="p-6 text-center text-forest/60">{t.search.noResults}</li>}
+              {results.map((product) => {
+                const localized = getLocalizedProduct(product, language)
+                return (
+                  <li key={product.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close()
+                        openQuickView(product.id)
+                      }}
+                      className="flex w-full items-center gap-4 rounded-2xl p-3 text-left hover:bg-cream"
+                    >
+                      <img src={product.image} alt="" width={56} height={56} className="size-14 rounded-xl object-cover" />
+                      <span className="flex flex-1 flex-col">
+                        <span className="font-semibold text-forest">{localized.displayName}</span>
+                        <span className="text-sm text-forest/60">{product.weight}</span>
+                      </span>
+                      <span className="font-serif text-lg text-brand">{formatPrice(product.price)}</span>
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           </motion.div>
         </div>

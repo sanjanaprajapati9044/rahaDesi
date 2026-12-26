@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { announcements } from '../data/site.js'
+import { useShop } from '../context/ShopContext.jsx'
 
 export default function AnnouncementBar() {
+  const { t } = useShop()
+  const announcements = t.announcements
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
 
@@ -10,7 +12,7 @@ export default function AnnouncementBar() {
     if (paused) return
     const timer = setInterval(() => setIndex((i) => (i + 1) % announcements.length), 4000)
     return () => clearInterval(timer)
-  }, [paused])
+  }, [announcements.length, paused])
 
   return (
     <div
@@ -23,7 +25,7 @@ export default function AnnouncementBar() {
       <div className="mx-auto flex h-9 max-w-7xl items-center justify-center overflow-hidden px-4">
         <AnimatePresence mode="wait">
           <motion.p
-            key={index}
+            key={`${index}-${announcements[index]}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -31,7 +33,7 @@ export default function AnnouncementBar() {
             className="truncate text-center text-xs font-medium tracking-wide sm:text-sm"
             aria-live="polite"
           >
-            {announcements[index]}
+            {announcements[index % announcements.length]}
           </motion.p>
         </AnimatePresence>
       </div>

@@ -5,15 +5,11 @@ import { formatPrice } from '../data/products.js'
 import { useShop } from '../context/ShopContext.jsx'
 
 export default function Orders() {
-  const { orders } = useShop()
+  const { orders, t } = useShop()
 
   return (
     <main id="main">
-      <PageBanner
-        eyebrow="Order Tracking"
-        title="My Orders"
-        subtitle="अपने सभी देसी गुड़ और राब के ऑर्डर की जानकारी यहाँ देखें।"
-      />
+      <PageBanner eyebrow={t.orders.eyebrow} title={t.orders.title} subtitle={t.orders.subtitle} />
 
       <section className="bg-ivory py-10 sm:py-14 lg:py-20">
         <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 sm:px-6">
@@ -23,16 +19,14 @@ export default function Orders() {
                 <Package className="size-9" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="font-serif text-2xl text-forest">No orders placed yet</h2>
-                <p className="mt-1 text-sm text-forest/70">
-                  Add products to your cart and complete checkout to see your orders here.
-                </p>
+                <h2 className="font-serif text-2xl text-forest">{t.orders.emptyTitle}</h2>
+                <p className="mt-1 text-sm text-forest/70">{t.orders.emptyText}</p>
               </div>
               <Link
                 to="/products"
                 className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-forest"
               >
-                <ShoppingBag className="size-4" /> Shop Products
+                <ShoppingBag className="size-4" /> {t.orders.shopBtn}
               </Link>
             </div>
           ) : (
@@ -44,14 +38,16 @@ export default function Orders() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gold/20 pb-3">
                     <div>
-                      <p className="font-serif text-xl text-forest">Order #{order.id}</p>
+                      <p className="font-serif text-xl text-forest">
+                        {t.orders.orderLabel} #{order.id}
+                      </p>
                       <p className="text-xs text-forest/65">
                         {new Date(order.createdAt).toLocaleString('en-IN')} · {order.paymentMethod}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-                        <CheckCircle2 className="size-3.5" /> {order.status}
+                        <CheckCircle2 className="size-3.5" /> {t.orders.confirmed}
                       </span>
                       <span className="font-serif text-2xl text-brand">{formatPrice(order.total)}</span>
                     </div>
@@ -75,7 +71,7 @@ export default function Orders() {
                   </div>
 
                   <p className="text-xs text-forest/75 sm:text-sm">
-                    <span className="font-semibold text-forest">Deliver to:</span> {order.address}
+                    <span className="font-semibold text-forest">{t.orders.deliverTo}</span> {order.address}
                   </p>
                 </li>
               ))}

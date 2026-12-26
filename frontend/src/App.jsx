@@ -5,12 +5,13 @@ import { ShopProvider } from './context/ShopContext.jsx'
 import Home from './pages/Home.jsx'
 import Products from './pages/Products.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
-import Categories from './pages/Categories.jsx'
 import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
 import Cart from './pages/Cart.jsx'
 import Orders from './pages/Orders.jsx'
 import Profile from './pages/Profile.jsx'
+import Login from './pages/Login.jsx'
+import Signup from './pages/Signup.jsx'
 import AnnouncementBar from './components/AnnouncementBar.jsx'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
@@ -38,13 +39,15 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />
             <Route path="/products/:slug" element={<ProductDetail />} />
-            <Route path="/categories" element={<Categories />} />
+            <Route path="/categories" element={<Navigate to="/products" replace />} />
             <Route path="/product" element={<Navigate to="/products" replace />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

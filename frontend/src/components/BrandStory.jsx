@@ -2,9 +2,12 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import SectionHeading from './SectionHeading.jsx'
 import Button from './Button.jsx'
+import { useShop } from '../context/ShopContext.jsx'
 
 export default function BrandStory() {
   const navigate = useNavigate()
+  const { t } = useShop()
+
   return (
     <section id="story" className="bg-cream py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20">
@@ -29,7 +32,7 @@ export default function BrandStory() {
         </motion.div>
 
         <div className="flex flex-col gap-6">
-          <SectionHeading align="left" eyebrow="Our Story" title="देसी परंपरा, हर घर तक" />
+          <SectionHeading align="left" eyebrow={t.about.storyEyebrow} title={t.about.storyTitle} />
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -37,21 +40,15 @@ export default function BrandStory() {
             transition={{ delay: 0.2, duration: 0.6 }}
             className="flex flex-col gap-4 text-base text-forest/80 sm:text-lg"
           >
-            <p className="text-pretty">
-              RAHA DESI की शुरुआत एक सीधी सी सोच से हुई – गाँव की वो असली मिठास, जो दादी-नानी के हाथों के गुड़ और राब में
-              होती थी, उसे फिर से हर घर तक पहुँचाना।
-            </p>
-            <p className="text-pretty">
-              We work with traditional methods – fresh sugarcane juice, slow cooking in iron pans and no chemical
-              shortcuts – so every bite carries the warmth of Indian heritage.
-            </p>
+            <p className="text-pretty">{t.about.storyP1}</p>
+            <p className="text-pretty">{t.about.storyP2}</p>
             <blockquote className="border-l-2 border-gold pl-4 font-serif text-xl text-brand">
-              “सेहत आपका संकल्प हमारा”
+              {t.about.quote}
             </blockquote>
           </motion.div>
           <div>
             <Button variant="green" onClick={() => navigate('/products')}>
-              Taste the Tradition
+              {t.about.tasteTradition}
             </Button>
           </div>
         </div>
